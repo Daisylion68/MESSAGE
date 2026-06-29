@@ -86,13 +86,6 @@
   .cardFlower{display:block;margin:0 auto;width:min(92vw,480px);
     border-radius:24px;opacity:.6;pointer-events:none;filter:drop-shadow(0 12px 22px rgba(0,0,0,.35))}
 
-  .heartSvg{width:clamp(100px,17vw,170px);height:auto;margin-bottom:20px;transform-origin:center;
-    filter:drop-shadow(0 0 14px rgba(231,121,159,.55));animation:heartFloat 3.6s ease-in-out infinite}
-  @keyframes heartFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.04)}}
-  .heartSvg path{fill:none;stroke:#e7799f;stroke-width:3.4;stroke-linecap:round;
-    stroke-dasharray:340;stroke-dashoffset:340;animation:drawHeart 2s ease forwards .3s;animation-play-state:paused}
-  @keyframes drawHeart{to{stroke-dashoffset:0}}
-
   h1{font-family:'FFVelvet','Mali',sans-serif;font-weight:600;font-size:clamp(22px,4vw,40px);
     line-height:1.25;margin:2px 0 9px;color:#fff;letter-spacing:1px;text-shadow:0 2px 18px rgba(0,0,0,.6),0 0 24px rgba(180,205,255,.3)}
   .sub{font-family:'FFVelvet','Mali',sans-serif;font-weight:400;
@@ -101,7 +94,7 @@
   .rise{opacity:0;transform:translateY(26px);animation:rise 1.5s cubic-bezier(.2,.8,.2,1) forwards;animation-play-state:paused}
   .r1{animation-delay:.2s}.r2{animation-delay:.7s}.r3{animation-delay:1.2s}
   @keyframes rise{to{opacity:1;transform:none}}
-  body.entered .rise,body.entered .heartSvg path{animation-play-state:running}
+  body.entered .rise{animation-play-state:running}
 
   /* ===================================================== */
   /* 5) แฟลชตอนเปิดการ์ด                                     */
