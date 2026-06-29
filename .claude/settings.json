@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c ' *)",
+      "Bash(python3 -m pip install --quiet Pillow)",
+      "Skill(run)",
+      "Skill(run:*)",
+      "Bash(chromium-cli --session moonapp)",
+      "Bash(command -v npx)",
+      "Bash(npx --yes playwright --version)",
+      "Bash(python3 -c \"import playwright\")"
+    ]
+  }
+}

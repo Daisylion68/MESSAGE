@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>message</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50,80 C50,80 8,54 8,30 C8,16 20,10 30,10 C40,10 50,20 50,28 C50,20 60,10 70,10 C80,10 92,16 92,30 C92,54 50,80 50,80 Z' fill='%23ff5c8a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @font-face{
+    font-family:'FFVelvet';
+    src:url('FFVelvet.woff2') format('woff2'),
+        url('FFVelvet.woff') format('woff'),
+        url('FFVelvet.ttf') format('truetype'),
+        url('FFVelvet.otf') format('opentype');
+    font-weight:normal;font-display:swap;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'FFVelvet','Mali',sans-serif}
+  html,body{height:100%;overflow:hidden;background:#0a0a14}
+  body{font-family:'FFVelvet','Mali',sans-serif;color:#fff;position:relative}
+
+  /* ===================================================== */
+  /* ฉากเว็บหลัก (ภาพจริง)                                  */
+  /* ===================================================== */
+  #cine{position:fixed;inset:0;overflow:hidden;background:#0a0a14}
+  .bgBlur{position:absolute;inset:-8%;background:center/cover no-repeat;
+    filter:blur(26px) brightness(.6) saturate(1.3);transform:scale(1.12);transition:filter .8s ease}
+  .bg{position:absolute;inset:0;background:center/cover no-repeat;
+    filter:saturate(1.28) contrast(1.07) brightness(1.05);transform-origin:50% 50%;
+    transform:translate3d(0,0,0) scale(1.08);will-change:transform;backface-visibility:hidden;transition:filter .8s ease}
+  #cine.blurred .bg{filter:blur(20px) saturate(1.28) contrast(1.07) brightness(.55)}
+  #cine.blurred .bgBlur{filter:blur(44px) brightness(.42) saturate(1.3)}
+
+  .grade{position:absolute;inset:0;mix-blend-mode:soft-light;opacity:.35;
+    background:linear-gradient(130deg, rgba(255,150,190,0.4), rgba(90,160,255,0.4) 60%, rgba(150,110,255,0.35))}
+  .glowTop{position:absolute;inset:0;mix-blend-mode:screen;opacity:.35;
+    background:radial-gradient(70% 50% at 50% 28%, rgba(255,245,225,0.5), transparent 70%)}
+  /* แสงกวาดเฉียง */
+  .rays{position:absolute;inset:0;mix-blend-mode:screen;opacity:.5;pointer-events:none;
+    background:linear-gradient(115deg, transparent 42%, rgba(255,255,255,0.08) 49%, transparent 57%);
+    background-size:300% 100%;animation:raySweep 11s linear infinite}
+  @keyframes raySweep{from{background-position:120% 0}to{background-position:-120% 0}}
+
+  canvas.fx{position:absolute;pointer-events:none;z-index:3}  /* ขนาด/ตำแหน่งตั้งโดย JS ให้พอดีกรอบรูป */
+  .vignette{position:absolute;inset:0;z-index:5;pointer-events:none;
+    background:radial-gradient(125% 105% at 50% 46%, transparent 56%, rgba(0,0,0,0.6) 100%)}
+
+  /* ===================================================== */
+  /* Card ข้อความ (โผล่ตอนกดพระจันทร์)                       */
+  /* ===================================================== */
+  .card{position:fixed;left:50%;top:50%;z-index:20;width:min(86vw,420px);max-height:86vh;overflow-y:auto;
+    padding:48px 30px 38px;border-radius:28px;text-align:center;
+    background:linear-gradient(165deg,rgba(255,253,246,.97),rgba(251,242,221,.95));
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+    transform:translate(-50%,-50%) scale(.85);opacity:0;pointer-events:none;
+    transition:opacity .6s ease, transform .6s cubic-bezier(.2,.9,.25,1)}
+  .card.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+  .cardFlower{position:absolute;top:-22px;right:-16px;width:110px;opacity:.16;pointer-events:none}
+  .heartSvg{width:clamp(100px,17vw,170px);height:auto;margin-bottom:20px;transform-origin:center;
+    filter:drop-shadow(0 0 14px rgba(231,121,159,.55));animation:heartFloat 3.6s ease-in-out infinite}
+  @keyframes heartFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.04)}}
+  .heartSvg path{fill:none;stroke:#e7799f;stroke-width:3.4;stroke-linecap:round;
+    stroke-dasharray:340;stroke-dashoffset:340;animation:drawHeart 2s ease forwards .3s;animation-play-state:paused}
+  @keyframes drawHeart{to{stroke-dashoffset:0}}
+  h1{font-family:'FFVelvet','Mali',sans-serif;font-weight:600;font-size:clamp(22px,4vw,40px);
+    line-height:1.25;margin:2px 0 9px;color:#3a2b4f;letter-spacing:1px}
+  .sub{font-family:'FFVelvet','Mali',sans-serif;font-weight:400;
+    font-size:clamp(13px,2.5vw,17px);color:#6b5a86;letter-spacing:1.2px;opacity:.95}
+  .rise{opacity:0;transform:translateY(26px);animation:rise 1.5s cubic-bezier(.2,.8,.2,1) forwards;animation-play-state:paused}
+  .r1{animation-delay:.2s}.r2{animation-delay:.7s}.r3{animation-delay:1.2s}
+  @keyframes rise{to{opacity:1;transform:none}}
+  body.entered .rise,body.entered .heartSvg path{animation-play-state:running}
+
+  /* ===================================================== */
+  /* ฉากเปิด : ปุ่มพระจันทร์                                 */
+  /* ===================================================== */
+  #intro{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+    transition:opacity .6s ease}
+  #intro.gone{opacity:0;pointer-events:none}
+
+  .moonBtn{position:relative;width:min(44vmin,260px);height:min(44vmin,260px);border:none;border-radius:50%;
+    padding:0;cursor:pointer;background:center/70% no-repeat url('button.png');opacity:.6;
+    filter:blur(16px) drop-shadow(0 0 30px rgba(255,232,180,.6));animation:moonBeat 1.8s ease-in-out infinite}
+  @keyframes moonBeat{0%,100%{transform:scale(1)}14%{transform:scale(1.16)}28%{transform:scale(1)}42%{transform:scale(1.16)}70%{transform:scale(1)}}
+
+  .hint{position:absolute;left:0;right:0;bottom:9%;text-align:center;
+    font-size:clamp(15px,3.4vw,20px);color:#ffe7f1;text-shadow:0 2px 12px rgba(0,0,0,.6);
+    animation:hintPulse 1.8s ease-in-out infinite}
+  @keyframes hintPulse{0%,100%{opacity:.65;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+
+  /* แฟลชตอนเปิด */
+  #flash{position:fixed;inset:0;z-index:45;background:#fff;opacity:0;pointer-events:none}
+  #flash.go{animation:flash 1s ease forwards}
+  @keyframes flash{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}
+
+  /* หัวใจลอย */
+  .fheart{position:fixed;bottom:-40px;z-index:8;pointer-events:none;opacity:0}
+</style>
+</head>
+<body>
+
+<!-- ===== พื้นหลัง (ภาพจริง) ===== -->
+<div id="cine">
+  <div class="bgBlur" id="bgBlur"></div>
+  <div class="bg" id="bg"></div>
+  <div class="grade"></div>
+  <div class="glowTop"></div>
+  <div class="rays"></div>
+  <canvas id="bokeh" class="fx"></canvas>
+  <div class="vignette"></div>
+</div>
+
+<!-- ===== ฉากเปิด : ปุ่มพระจันทร์ ===== -->
+<div id="intro">
+  <button class="moonBtn" id="moonBtn" type="button" aria-label="เปิดข้อความ"></button>
+  <div class="hint" id="hint"></div>
+</div>
+
+<!-- ===== Card ข้อความ ===== -->
+<div class="card" id="card">
+  <img class="cardFlower" src="flower.png" alt="">
+  <svg class="heartSvg rise r1" viewBox="0 0 100 90"><path d="M50,78 C50,78 8,52 8,28 C8,14 20,8 30,8 C40,8 50,18 50,26 C50,18 60,8 70,8 C80,8 92,14 92,28 C92,52 50,78 50,78 Z"/></svg>
+  <h1 class="rise r2" id="title">ขอโทษนะ</h1>
+  <div class="sub rise r3" id="sub">ถึงแฟนคนเก่งของเรา</div>
+</div>
+
+<div id="flash"></div>
+
+<script>
+/* ===== ★ ตั้งค่า — แก้ข้อความ / รูป ★ ===== */
+const TITLE = "เค้ามาง้อๆน้า เบ้บ";
+const SUB   = "เบ้บเค้ารักเบ้บมากๆ เลยนะ รักที่สุดในโลกเลยยยยย ถึงเมื่อคืนจะ ไม่ได้ บอกฝันดีจิงแล้ว เค้าแกล้งเบ้บเฉยๆ มาทำอะไรเซอร์ไพร้ เล็กๆ แหะๆ💖";
+const HINT  = "ลองกดที่พระจันทร์สิ 🌙";
+/* ขนาดตัวอักษร: พิมพ์แค่ตัวเลข (หน่วย pt) — ใส่ 0 เพื่อใช้ขนาดอัตโนมัติตามจอ */
+const TITLE_SIZE = 26;   // เช่น 32 = 32pt
+const SUB_SIZE   = 14;   // เช่น 16 = 16pt
+const HINT_SIZE  = 16;   // เช่น 20 = 20pt — ขนาดตัวอักษร "ลองกดที่พระจันทร์สิ"
+document.getElementById('title').textContent = TITLE;
+document.getElementById('sub').textContent   = SUB;
+document.getElementById('hint').textContent  = HINT;
+if (TITLE_SIZE > 0) document.getElementById('title').style.fontSize = TITLE_SIZE + 'pt';
+if (SUB_SIZE   > 0) document.getElementById('sub').style.fontSize   = SUB_SIZE + 'pt';
+if (HINT_SIZE  > 0) document.getElementById('hint').style.fontSize  = HINT_SIZE + 'pt';
+/* เปลี่ยนรูปพื้นหลัง: แทนไฟล์ bg.jpg (แนวนอน ความละเอียดสูง) */
+
+/* โหลดรูป + กันแคช */
+const _src = "url('bg.jpg?t=" + Date.now() + "')";
+document.getElementById('bg').style.backgroundImage = _src;
+document.getElementById('bgBlur').style.backgroundImage = _src;
+
+/* ===== ภาพขยับตามเมาส์ (parallax) ===== */
+const bgEl=document.getElementById('bg');
+let mx=0,my=0,pxx=0,pyy=0;
+addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5);});
+addEventListener('mouseleave',()=>{mx=0;my=0;});
+(function pl(){pxx+=(mx-pxx)*.045;pyy+=(my-pyy)*.045;   // หน่วงต่ำ = ไหลนุ่ม
+  bgEl.style.transform=`translate3d(${-pxx*34}px, ${-pyy*24}px, 0) scale(1.08)`;
+  requestAnimationFrame(pl);})();
+
+/* ===== กดพระจันทร์ -> เบลอพื้นหลัง + โชว์ card ===== */
+const intro=document.getElementById('intro'), moonBtn=document.getElementById('moonBtn'),
+      cine=document.getElementById('cine'), card=document.getElementById('card'),
+      flash=document.getElementById('flash'), hint=document.getElementById('hint');
+let opened=false;
+const cardSound=new Audio('card.mp3');
+const bgMusic=new Audio('music.mp3'); bgMusic.loop=true;
+function openCard(){
+  if(opened)return; opened=true;
+  cine.classList.add('blurred');
+  hint.style.opacity=0;
+  cardSound.play();
+  bgMusic.play().catch(()=>{});   // เล่นพร้อม gesture เดียวกัน กัน Safari บล็อก autoplay
+  setTimeout(()=>flash.classList.add('go'), 150);
+  setTimeout(()=>{ intro.classList.add('gone'); card.classList.add('show'); document.body.classList.add('entered'); }, 350);
+  setTimeout(()=>{ intro.style.display='none'; }, 1000);
+}
+moonBtn.addEventListener('click', openCard);
+
+/* ===== โบเก้ + ฝุ่นดาว + ดาวตก + ประกายตอนคลิก ===== */
+const cv=document.getElementById('bokeh'),ctx=cv.getContext('2d');
+let W,H,dpr,bokeh,dust,shooters=[],sparks=[];
+function orb(){const s=document.createElement('canvas');s.width=s.height=64;const c=s.getContext('2d');
+  const g=c.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,0.95)');g.addColorStop(.25,'rgba(255,240,250,0.5)');g.addColorStop(1,'rgba(255,240,250,0)');
+  c.fillStyle=g;c.beginPath();c.arc(32,32,32,0,7);c.fill();return s;}
+const ORB=orb();
+function resize(){
+  cv.style.left='0';cv.style.top='0';cv.style.width='100%';cv.style.height='100%';
+  dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  bokeh=Array.from({length:Math.min(32,Math.floor(W/46))},()=>({x:Math.random()*W,y:Math.random()*H,r:30+Math.random()*120,
+    vy:-(0.05+Math.random()*0.22),vx:(-0.08+Math.random()*0.16),a:0.05+Math.random()*0.20,ph:Math.random()*6.28,sp:0.3+Math.random()*0.6}));
+  dust=Array.from({length:Math.min(150,Math.floor(W/7))},()=>({x:Math.random()*W,y:Math.random()*H,r:0.6+Math.random()*1.6,
+    vy:-(0.08+Math.random()*0.22),vx:(-0.05+Math.random()*0.1),ph:Math.random()*6.28,sp:1+Math.random()*2}));}
+resize();addEventListener('resize',resize);
+/* ดาวตกเกิดต่อเนื่องเรื่อยๆ ในกรอบรูป */
+setInterval(()=>{const n=Math.random()<0.4?2:1;for(let k=0;k<n;k++)shooters.push({x:Math.random()*W,y:Math.random()*H*0.6,vx:6+Math.random()*6,vy:2.6+Math.random()*2.8,life:1,len:14+Math.random()*8});},620);
+let t=0;
+function draw(){t+=0.02;ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+  for(const b of bokeh){b.x+=b.vx;b.y+=b.vy;if(b.y<-b.r){b.y=H+b.r;b.x=Math.random()*W;}
+    ctx.globalAlpha=Math.max(0,b.a*(0.6+0.4*Math.sin(t*b.sp+b.ph)));ctx.drawImage(ORB,b.x-b.r,b.y-b.r,b.r*2,b.r*2);}
+  for(const d of dust){d.x+=d.vx;d.y+=d.vy;if(d.y<-4){d.y=H+4;d.x=Math.random()*W;}
+    ctx.globalAlpha=0.3+0.7*Math.abs(Math.sin(t*d.sp+d.ph));ctx.drawImage(ORB,d.x-d.r*3,d.y-d.r*3,d.r*6,d.r*6);}
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.x+=s.vx;s.y+=s.vy;s.vy+=0.02;s.life-=0.012;
+    if(s.life<=0){sparks.splice(i,1);continue;}ctx.globalAlpha=Math.max(0,s.life);const r=s.r*(0.5+s.life);ctx.drawImage(ORB,s.x-r,s.y-r,r*2,r*2);}
+  ctx.globalAlpha=1;
+  for(let i=shooters.length-1;i>=0;i--){const sh=shooters[i];sh.x+=sh.vx;sh.y+=sh.vy;sh.life-=0.011;
+    const L=sh.len||16,tx=sh.x-sh.vx*L,ty=sh.y-sh.vy*L;const g=ctx.createLinearGradient(sh.x,sh.y,tx,ty);
+    g.addColorStop(0,`rgba(255,252,255,${Math.max(0,sh.life)})`);g.addColorStop(1,'rgba(255,252,255,0)');
+    ctx.strokeStyle=g;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sh.x,sh.y);ctx.lineTo(tx,ty);ctx.stroke();
+    const hr=4*sh.life;ctx.globalAlpha=Math.max(0,sh.life);ctx.drawImage(ORB,sh.x-hr,sh.y-hr,hr*2,hr*2);ctx.globalAlpha=1;
+    if(sh.life<=0||sh.x>W+40||sh.y>H+40)shooters.splice(i,1);}
+  ctx.globalCompositeOperation='source-over';requestAnimationFrame(draw);}
+requestAnimationFrame(draw);
+
+/* คลิกในเว็บ = ประกายแตก */
+addEventListener('click',e=>{if(!document.body.classList.contains('entered'))return;
+  const r=cv.getBoundingClientRect();const cx=e.clientX-r.left,cy=e.clientY-r.top;
+  for(let i=0;i<26;i++){const a=Math.random()*6.28,sp=1+Math.random()*4;
+    sparks.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,r:3+Math.random()*5,life:1});}});
+
+/* ===== หัวใจลอยขึ้นเบาๆ (เริ่มหลังเข้าเว็บ) ===== */
+const HEART='<svg width="26" height="24" viewBox="0 0 100 90"><path d="M50,80 C50,80 8,54 8,30 C8,16 20,10 30,10 C40,10 50,20 50,28 C50,20 60,10 70,10 C80,10 92,16 92,30 C92,54 50,80 50,80 Z" fill="none" stroke="rgba(255,225,240,.85)" stroke-width="6"/></svg>';
+setInterval(()=>{
+  if(!document.body.classList.contains('entered'))return;
+  if(document.querySelectorAll('.fheart').length>10)return;
+  const h=document.createElement('div');h.className='fheart';h.innerHTML=HEART;
+  const size=14+Math.random()*22;h.style.width=size+'px';
+  h.style.left=(Math.random()*100)+'vw';
+  const dur=(6+Math.random()*4);
+  h.animate([{transform:'translateY(0) rotate(0deg)',opacity:0},
+             {opacity:.9,offset:.15},
+             {transform:'translateY(-112vh) rotate('+(-20+Math.random()*40)+'deg)',opacity:0}],
+            {duration:dur*1000,easing:'ease-out'});
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),dur*1000+100);
+},1100);
+</script>
+</body>
+</html>
